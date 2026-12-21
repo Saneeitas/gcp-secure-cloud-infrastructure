@@ -3,12 +3,12 @@
 # VPC firewall rules, VPC Flow Logs, Cloud NAT for controlled egress, and an
 # optional network firewall policy (Cloud NGFW Essentials) with a port block.
 #
-# AWS -> GCP mapping:
-#   VPC / subnets           -> custom-mode VPC / regional subnets
-#   NACLs (deny all)        -> lowest-priority deny-all ingress + egress rules
-#   Security groups         -> tag-scoped allow rules (see compute module)
-#   VPC Flow Logs           -> subnet log_config (delivered to Cloud Logging)
-#   AWS Network Firewall    -> global network firewall policy (free tier)
+# Design:
+#   - Custom-mode VPC with regional subnets (no auto-created subnets)
+#   - Lowest-priority deny-all ingress + egress rules as the baseline
+#   - Tag-scoped allow rules for specific traffic (see compute module)
+#   - Subnet flow logs delivered to Cloud Logging
+#   - Global network firewall policy (Cloud NGFW Essentials, no extra charge)
 
 # =============================================================================
 # PRIMARY VPC - Management and Workload Segmentation
@@ -71,7 +71,7 @@ resource "google_compute_subnetwork" "workload" {
 }
 
 # =============================================================================
-# VPC FIREWALL - Deny-all by default (NACL equivalent)
+# VPC FIREWALL - Deny-all by default
 # GCP VPCs already have implied deny-ingress / allow-egress rules. We add
 # explicit, logged deny-all rules at priority 65534 so that BOTH directions are
 # default-deny and every dropped packet is visible in firewall logs. Specific
@@ -175,9 +175,8 @@ resource "google_compute_router_nat" "this" {
 
 # =============================================================================
 # OPTIONAL: NETWORK FIREWALL POLICY (Cloud NGFW Essentials)
-# Replaces AWS Network Firewall's stateful rule group. Essentials-tier rules
-# (L3/L4 allow/deny) carry no additional charge, unlike AWS Network Firewall
-# (~$288/month). Enterprise-tier features (IPS / TLS inspection) are NOT used
+# Essentials-tier rules (L3/L4 allow/deny) carry no additional charge.
+# Enterprise-tier features (IPS / TLS inspection) are NOT used
 # here because they require paid firewall endpoints.
 # =============================================================================
 

@@ -1,12 +1,12 @@
 # Monitoring Module - Main Configuration
 # Continuous security monitoring for the stack:
-# - Cloud Audit Logs: Data Access logs for Cloud Storage (CloudTrail data events)
-# - 90-day security log bucket fed by a log sink (CloudTrail -> S3/CloudWatch)
-# - Log-based metric + alert for SSH brute force (metric filter + alarm)
-# - Email notification channel (SNS email subscription)
-# - Log-match alert on primary bucket config/IAM changes (AWS Config rule)
-# - Optional Cloud Function auto-remediation (Config remediation via SSM)
-# - Secret Manager secret encrypted with CMEK (Secrets Manager + KMS)
+# - Cloud Audit Logs: Data Access logs for Cloud Storage
+# - 90-day security log bucket fed by a log sink
+# - Log-based metric + alert for SSH brute force
+# - Email notification channel
+# - Log-match alert on primary bucket config/IAM changes
+# - Optional Cloud Function auto-remediation
+# - Secret Manager secret encrypted with CMEK
 
 resource "random_id" "suffix" {
   byte_length = 2
@@ -15,8 +15,8 @@ resource "random_id" "suffix" {
 # =============================================================================
 # CLOUD AUDIT LOGS - Data Access logging for Cloud Storage
 # Admin Activity logs are always on in GCP. Data Access logs (object reads,
-# writes, lists) are off by default and must be enabled explicitly - this is
-# the equivalent of CloudTrail S3 data events.
+# writes, lists) are off by default and must be enabled explicitly to record
+# object-level access.
 # NOTE: this resource is authoritative for storage.googleapis.com audit config
 # in the project and replaces any existing configuration for that service.
 # =============================================================================
@@ -66,7 +66,7 @@ resource "google_logging_project_sink" "security" {
 }
 
 # =============================================================================
-# NOTIFICATION CHANNEL - Email (SNS topic + email subscription equivalent)
+# NOTIFICATION CHANNEL - Email
 # =============================================================================
 
 resource "google_monitoring_notification_channel" "email" {
@@ -142,7 +142,7 @@ resource "google_monitoring_alert_policy" "ssh_brute_force" {
 }
 
 # =============================================================================
-# BUCKET CONFIGURATION DRIFT ALERT (AWS Config rule equivalent)
+# BUCKET CONFIGURATION DRIFT ALERT
 # Admin Activity audit logs record every bucket metadata/IAM change. A
 # log-match alert notifies on any change to the primary bucket so drift
 # (e.g., logging disabled, versioning suspended) is surfaced immediately.

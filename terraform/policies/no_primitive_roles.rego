@@ -1,4 +1,4 @@
-# Policy: No Primitive Roles Invariant (replaces AWS no-wildcard-resource)
+# Policy: No Primitive Roles Invariant
 # Basic roles (owner/editor/viewer) are far broader than any workload needs;
 # all IAM grants must use predefined or custom roles.
 package main

@@ -2,8 +2,6 @@
 
 A secure, monitored Google Cloud environment (Cloud Storage, VPC firewalling, Cloud KMS, Cloud Audit Logs, Cloud Monitoring), codified in **Terraform** and deployable two ways: with the **Terraform CLI** or with **Google Cloud Infrastructure Manager**, GCP's native managed IaC service.
 
-This is the GCP port of the [AWS Secure Cloud Infrastructure](https://github.com/Saneeitas/aws-secure-cloud-infrastructure) project. It implements the same architecture and security requirements with GCP-native controls.
-
 ## Scenario
 
 As a **cloud security specialist at AnyCompany Financial Bank**, I was tasked by the Director of IT with securing the company's cloud resources. The bank provides checking and savings accounts, credit cards, loans and investment products. All of these rely on **personally identifiable information (PII)** such as account numbers, contact details and personal IDs.
@@ -54,33 +52,32 @@ Access is tested with test identities (for example, Google accounts or service a
 - Policy as code (OPA/Conftest) for encryption, public access, SSH exposure, primitive roles, labels and cost
 - Close to $0 running cost: e2-micro free tier, no paid security SKUs
 
-## AWS → GCP Service Mapping
+## GCP Services Used
 
-| AWS (original) | GCP (this repo) |
+| Control | GCP service / feature |
 |---|---|
-| S3 bucket + Block Public Access | Cloud Storage bucket + public access prevention `enforced` |
-| S3 bucket policy (principal allow list) | Bucket IAM (`objectViewer` + `objectCreator`) for named members, uniform bucket-level access |
-| SSE-KMS + bucket keys | CMEK (`default_kms_key_name`) |
-| S3 server access logging | Cloud Storage usage/storage logs to a dedicated log bucket |
-| S3 Inventory | Storage Insights inventory reports (optional) |
-| KMS key + key policy | Cloud KMS key ring/key + key-level IAM (admin vs. encrypter/decrypter) |
-| VPC, subnets, NACLs | Custom-mode VPC, regional subnets, priority-65534 deny-all firewall rules |
-| Security groups | Tag-scoped VPC firewall allow rules |
-| VPC Flow Logs | Subnet flow logs (Cloud Logging) |
-| AWS Network Firewall | Global network firewall policy (Cloud NGFW Essentials) |
-| EC2 + encrypted EBS | Compute Engine e2-micro + CMEK boot disk, Shielded VM |
-| IAM instance profile | Dedicated service account (`logging.logWriter`, `monitoring.metricWriter`) |
-| SSM Session Manager | IAP TCP forwarding + OS Login |
-| IMDSv2 | GCE metadata server (always requires the `Metadata-Flavor` header) |
-| CloudTrail S3 data events | Cloud Audit Logs: Data Access logs for `storage.googleapis.com` |
-| CloudWatch Logs (90 days) | Cloud Logging bucket with 90-day retention + log sink |
-| Metric filter + alarm | Log-based metric + Cloud Monitoring alert policy |
-| SNS email | Monitoring email notification channel |
-| AWS Config rule | Log-match alert on bucket metadata / IAM changes |
-| Config remediation (SSM Automation) | Eventarc audit-log trigger → Cloud Function (gen2) |
-| Secrets Manager + KMS | Secret Manager, user-managed replication with CMEK |
-| CloudFormation | Infrastructure Manager (managed Terraform; Deployment Manager lost support on 2026-04-01) |
-| S3 + DynamoDB remote state | GCS backend (native locking) |
+| Private data store | Cloud Storage with public access prevention `enforced` and uniform bucket-level access |
+| Least-privilege data access | Bucket IAM (`objectViewer` + `objectCreator`) for named members only |
+| Encryption at rest | Cloud KMS customer-managed keys (CMEK) with 90-day rotation |
+| Key separation of duties | Key-level IAM: `cloudkms.admin` vs. `cryptoKeyEncrypterDecrypter` |
+| Data access logging | Cloud Storage usage/storage logs + Cloud Audit Logs (Data Access) |
+| Asset inventory | Storage Insights inventory reports (optional) |
+| Network segmentation | Custom-mode VPC with management and workload subnets |
+| Default-deny networking | Priority-65534 deny-all ingress and egress firewall rules, tag-scoped allow rules |
+| Network visibility | VPC Flow Logs + firewall rule logging |
+| Port blocking / L4 policy | Global network firewall policy (Cloud NGFW Essentials) |
+| Controlled egress | Cloud NAT (no public IPs on VMs) |
+| Hardened compute | Compute Engine e2-micro, CMEK boot disk, Shielded VM |
+| Workload identity | Dedicated service account (`logging.logWriter`, `monitoring.metricWriter`) |
+| Administrative access | Identity-Aware Proxy TCP forwarding + OS Login |
+| Log retention | Cloud Logging bucket with 90-day retention + log sink |
+| Threat detection | Log-based metric + Cloud Monitoring alert policy (SSH brute force) |
+| Change detection | Log-match alert on bucket metadata / IAM changes |
+| Auto-remediation | Eventarc audit-log trigger → Cloud Function (gen2) |
+| Secrets | Secret Manager with user-managed replication and CMEK |
+| Notifications | Cloud Monitoring email notification channel |
+| Infrastructure as code | Terraform, deployable via CLI or Infrastructure Manager |
+| Remote state | GCS backend (native locking) |
 
 ## Repository Structure
 

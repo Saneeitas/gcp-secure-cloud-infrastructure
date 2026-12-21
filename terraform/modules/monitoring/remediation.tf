@@ -1,5 +1,4 @@
 # Monitoring Module - Optional Auto-Remediation
-# Equivalent of AWS Config remediation via SSM Automation.
 #
 # Flow: bucket metadata changed -> Admin Activity audit log ->
 #       Eventarc trigger -> Cloud Function (gen2) -> re-applies the secure

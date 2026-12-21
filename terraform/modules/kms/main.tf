@@ -43,7 +43,7 @@ resource "google_kms_crypto_key" "this" {
 # IAM - Separation of duties
 # Admins manage the key lifecycle (rotate, disable, IAM) but cannot use it for
 # cryptographic operations. Users can encrypt/decrypt but cannot modify or
-# destroy the key. Equivalent to the AWS key policy's admin/usage statements.
+# destroy the key.
 # =============================================================================
 
 resource "google_kms_crypto_key_iam_member" "admins" {

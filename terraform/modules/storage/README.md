@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A hardened private Cloud Storage bucket (the S3 module equivalent):
+A hardened private Cloud Storage bucket:
 - **Public access prevention** `enforced` and **uniform bucket-level access** (IAM only, no ACLs)
 - Named members get `objectViewer` + `objectCreator` only (read/write/list, no delete)
 - **Versioning**, with noncurrent versions pruned after 30 days

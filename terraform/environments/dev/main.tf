@@ -16,7 +16,7 @@ locals {
   zone        = coalesce(var.zone, "${var.region}-a")
   name_prefix = var.project_name
 
-  # GCP labels must be lowercase; keys mirror the AWS tag set.
+  # GCP labels must be lowercase.
   common_labels = {
     project     = var.project_name
     environment = var.environment

@@ -1,12 +1,12 @@
 # Storage Module - Main Configuration
-# Implements a hardened private Cloud Storage bucket (S3 module equivalent):
-# - Public access prevention enforced (S3 Block Public Access)
-# - Uniform bucket-level access - IAM only, no object ACLs (BucketOwnerEnforced)
-# - Least-privilege IAM for named members only (bucket policy allow list)
+# Implements a hardened private Cloud Storage bucket:
+# - Public access prevention enforced
+# - Uniform bucket-level access - IAM only, no object ACLs
+# - Least-privilege IAM for named members only
 # - Object versioning for data protection
-# - CMEK encryption with the KMS module key (SSE-KMS)
-# - Usage/storage logs delivered to a dedicated log bucket (server access logs)
-# - Optional weekly Storage Insights inventory report (S3 Inventory)
+# - CMEK encryption with the KMS module key
+# - Usage/storage logs delivered to a dedicated log bucket
+# - Optional weekly Storage Insights inventory report
 
 locals {
   log_bucket_name       = "${var.bucket_name}-access-logs"
@@ -109,7 +109,7 @@ resource "google_storage_bucket" "primary" {
 
 # Least-privilege access for named members only. GCP IAM is deny-by-default,
 # so principals not listed here (and without project-level storage roles)
-# have no access - equivalent to the S3 bucket policy explicit deny.
+# have no access.
 resource "google_storage_bucket_iam_member" "allowed" {
   for_each = local.member_bindings
 

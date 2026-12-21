@@ -1,4 +1,4 @@
-# Policy: Label Completeness Invariant (replaces AWS tag completeness)
+# Policy: Label Completeness Invariant
 # Labelled resource types created by the project modules must carry the
 # standard label set for cost allocation and ownership.
 package main

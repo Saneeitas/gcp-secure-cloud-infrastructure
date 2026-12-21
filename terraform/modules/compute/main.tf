@@ -3,15 +3,14 @@
 # least-privilege service account, Shielded VM, OS Login and no public IP.
 # SSH is only possible through Identity-Aware Proxy (IAP) TCP forwarding.
 #
-# AWS -> GCP mapping:
-#   EC2 t3.micro               -> e2-micro (always-free tier in us-central1/us-east1/us-west1)
-#   Encrypted EBS (KMS)        -> boot disk with kms_key_self_link (CMEK)
-#   IAM instance profile       -> dedicated service account (logWriter + metricWriter)
-#   Security group SSH rule    -> firewall rule: tcp/22 from IAP range to tagged VMs
-#   SSM Session Manager        -> IAP TCP forwarding + OS Login (IAM-based SSH)
-#   IMDSv2                     -> GCE metadata server always requires the
-#                                 Metadata-Flavor header (SSRF mitigation built in)
-#   CloudWatch agent           -> Google Cloud Ops Agent
+# Security controls:
+#   - e2-micro machine type (always-free tier in us-central1/us-east1/us-west1)
+#   - Boot disk encrypted with the CMEK (kms_key_self_link)
+#   - Dedicated service account limited to logWriter + metricWriter
+#   - Firewall rule: tcp/22 only from the IAP range to tagged VMs
+#   - IAP TCP forwarding + OS Login (IAM-based SSH, no metadata SSH keys)
+#   - GCE metadata server requires the Metadata-Flavor header (SSRF mitigation)
+#   - Google Cloud Ops Agent ships OS logs to Cloud Logging
 
 locals {
   vm_name = "${var.name_prefix}-vm"

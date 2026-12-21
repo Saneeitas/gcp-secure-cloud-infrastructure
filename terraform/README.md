@@ -70,7 +70,7 @@ The first apply enables about 10 APIs. If it fails because an API is still propa
    terraform init -migrate-state
    ```
 
-The GCS backend locks state natively, so no DynamoDB-style lock table is needed.
+The GCS backend locks state natively, so no separate lock table is needed.
 
 To deploy with **Infrastructure Manager** instead, see [`../infra-manager/README.md`](../infra-manager/README.md).
 

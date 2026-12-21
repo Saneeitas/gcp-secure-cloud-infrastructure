@@ -2,10 +2,10 @@
 
 ## Purpose
 
-- **Cloud Audit Logs:** enables Data Access logs (`ADMIN_READ`, `DATA_READ`, `DATA_WRITE`) for Cloud Storage, the CloudTrail data events equivalent. This setting is authoritative for `storage.googleapis.com` in the project.
+- **Cloud Audit Logs:** enables Data Access logs (`ADMIN_READ`, `DATA_READ`, `DATA_WRITE`) for Cloud Storage. This setting is authoritative for `storage.googleapis.com` in the project.
 - **Security log bucket:** a 90-day Cloud Logging bucket fed by a sink with the primary bucket's audit logs and the VM's `journald` logs.
 - **SSH brute force:** a log-based metric plus an alert when there are more than 5 failures in 5 minutes.
-- **Bucket drift:** a log-match alert on `storage.buckets.update` / `storage.setIamPermissions` for the primary bucket (the AWS Config rule equivalent).
+- **Bucket drift:** a log-match alert on `storage.buckets.update` / `storage.setIamPermissions` for the primary bucket.
 - **Auto-remediation (optional):** an Eventarc audit-log trigger runs a Python Cloud Function (gen2) that restores logging, versioning, PAP, UBLA and the CMEK default. Build, runtime and trigger each use their own least-privilege service account.
 - **Secret Manager:** a secret with user-managed replication encrypted by the CMEK.
 - **Email notification channel** for all alerts.

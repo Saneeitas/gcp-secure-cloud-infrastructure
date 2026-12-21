@@ -2,7 +2,7 @@
 
 ## Purpose
 
-A custom-mode VPC with management and workload subnets (Private Google Access on), VPC Flow Logs (5-second aggregation, 50% sampling, full metadata) and a **deny-all ingress and egress** baseline at priority 65534 with logging. That baseline plays the role of the AWS NACLs. Workloads tagged `egress-https` may make outbound tcp/443 calls only. Cloud NAT provides that egress without public IPs.
+A custom-mode VPC with management and workload subnets (Private Google Access on), VPC Flow Logs (5-second aggregation, 50% sampling, full metadata) and a **deny-all ingress and egress** baseline at priority 65534 with logging. Workloads tagged `egress-https` may make outbound tcp/443 calls only. Cloud NAT provides that egress without public IPs.
 
 An optional global **network firewall policy** (Cloud NGFW Essentials, no extra charge) drops `firewall_drop_port` in both directions. The VPC evaluates the policy *before* classic firewall rules.
 

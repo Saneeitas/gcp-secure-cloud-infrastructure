@@ -1,6 +1,6 @@
 # Infrastructure Manager Deployment
 
-[Infrastructure Manager](https://cloud.google.com/infrastructure-manager/docs/overview) (Infra Manager) is Google Cloud's managed infrastructure-as-code service, the GCP counterpart to AWS CloudFormation. It runs Terraform for you inside Google-managed Cloud Build, stores and locks state, keeps a revision history, and runs as a dedicated service account.
+[Infrastructure Manager](https://cloud.google.com/infrastructure-manager/docs/overview) (Infra Manager) is Google Cloud's managed infrastructure-as-code service. It runs Terraform for you inside Google-managed Cloud Build, stores and locks state, keeps a revision history, and runs as a dedicated service account.
 
 It replaces **Cloud Deployment Manager** (YAML/Jinja), which lost support on 2026-04-01 and isn't available to new organizations.
 
@@ -75,14 +75,12 @@ The same GCP deletion caveats apply as for the CLI workflow: KMS key rings persi
 | `TF_VERSION` | `1.5.7` | `--tf-version-constraint` |
 | `SA_NAME` | `infra-manager-deployer` | Deployer service account |
 
-## CloudFormation → Infra Manager
+## Key Concepts
 
-| CloudFormation | Infrastructure Manager |
+| Concept | Meaning |
 |---|---|
-| Template (YAML/JSON) | Terraform configuration |
-| Stack | Deployment |
-| Change set | Preview |
-| Stack events / history | Revisions + Cloud Build logs |
-| Service role | Deployer service account |
-| `Fn::ImportValue` across stacks | Module outputs within one deployment |
-| Drift detection | Preview against the current deployment |
+| Blueprint | The Terraform configuration uploaded from the staged directory |
+| Deployment | The managed instance of the blueprint and its resources |
+| Revision | One apply of a deployment; history is kept for audit and rollback |
+| Preview | A Terraform plan run without changing resources |
+| Service account | Identity Infra Manager uses to create resources |

@@ -2,8 +2,8 @@
 # Provisions the Cloud Storage bucket used as the Terraform GCS backend for the
 # dev environment. Run this ONCE before enabling the GCS backend.
 #
-# Unlike the AWS S3 backend, the GCS backend implements state locking natively
-# (via object generation preconditions), so no separate lock table is needed.
+# The GCS backend implements state locking natively (via object generation
+# preconditions), so no separate lock table is needed.
 #
 # Usage:
 #   cd terraform/bootstrap
