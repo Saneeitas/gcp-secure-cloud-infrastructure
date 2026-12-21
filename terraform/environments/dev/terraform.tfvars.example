@@ -1,0 +1,35 @@
+# Example variable values for the dev environment.
+# Copy this file to terraform.tfvars and replace placeholder values with real ones.
+#
+# Usage:
+#   cp terraform.tfvars.example terraform.tfvars
+#   # Edit terraform.tfvars with your actual values
+#   terraform init && terraform plan
+#
+# The same file works as the Infrastructure Manager inputs file
+# (see infra-manager/README.md).
+
+# Dedicated GCP project for this stack
+project_id = "my-secure-infra-dev"
+region     = "us-central1"
+
+# Owner label - lowercase team or person identifier
+owner = "security-team"
+
+# Cloud KMS key administrators (manage, but not use, the key)
+kms_admin_members = ["user:admin@example.com"]
+
+# Primary bucket
+bucket_name     = "my-org-secure-data-dev"
+allowed_members = ["user:app-dev@example.com"]
+force_destroy   = true # disposable dev environment
+
+# SSH through IAP + OS Login (project owners already have access)
+ssh_members = ["user:admin@example.com"]
+
+# Monitoring - alert notifications
+notification_email = "security-alerts@example.com"
+
+# Optional features
+enable_auto_remediation = false # Eventarc + Cloud Function bucket drift fix
+enable_inventory_report = false # weekly Storage Insights inventory CSV
