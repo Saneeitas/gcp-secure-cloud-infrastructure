@@ -118,6 +118,25 @@ Access is tested with test identities (for example, Google accounts or service a
 | **Compute** | No external IP, IAP-only SSH, OS Login, Shielded VM (secure boot, vTPM, integrity monitoring), dedicated least-privilege SA, serial port disabled |
 | **Monitoring & Compliance** | Data Access audit logs, 90-day security log bucket, SSH brute-force alert, bucket drift alert, auto-remediation, CMEK Secret Manager |
 
+## Verified Deployment
+
+The stack was deployed end to end in `us-central1` with the Terraform CLI (53 resources, no errors). Each control was exercised, and then `terraform destroy` removed everything.
+
+| Control | Test | Result |
+|---|---|---|
+| Public access prevention | Grant `allUsers` objectViewer on the primary bucket | Rejected, policy unchanged |
+| CMEK, bucket | Upload an object and inspect `kms_key` | Encrypted with the project CMEK |
+| CMEK, disk and secret | Describe the VM boot disk and the Secret Manager replica | Both use the project CMEK |
+| No public IP | Describe the VM network interface | No access config (no external IP) |
+| Shielded VM | Describe `shieldedInstanceConfig` | Secure boot, vTPM and integrity monitoring on |
+| IAP + OS Login | `gcloud compute ssh --tunnel-through-iap` | Login as the IAM identity's POSIX user |
+| Egress allow-list | `curl` from the VM to ports 443 / 80 / 8080 | 443 allowed; 80 and 8080 blocked |
+| Metadata protection | Query the metadata server without `Metadata-Flavor` | HTTP 403 |
+| SSH brute-force detection | 8 invalid-user SSH attempts | Events in Cloud Logging and the 90-day security bucket; metric counted 16 log lines (threshold 5) |
+| Drift detection | Toggle bucket versioning off and on | `storage.buckets.update` audit events with the principal recorded |
+| Data Access audit logs | Read and write objects | `storage.objects.get` / `create` logged |
+| Policy as code | Conftest against the real plan, plus the fixture self-test | 17/17 pass on the plan; all 15 seeded violations caught |
+
 ## Quick Start
 
 Use a **dedicated GCP project** with billing enabled so teardown can't affect anything else.
