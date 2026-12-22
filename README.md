@@ -4,6 +4,23 @@
 
 A secure, monitored Google Cloud environment (Cloud Storage, VPC firewalling, Cloud KMS, Cloud Audit Logs, Cloud Monitoring), codified in **Terraform** and deployable two ways: with the **Terraform CLI** or with **Google Cloud Infrastructure Manager**, GCP's native managed IaC service.
 
+## Project Status
+
+**Complete and verified.** Both deployment paths have been applied to a real GCP project, every control was tested, and both teardowns left no stack resources behind.
+
+| Area | Status |
+|---|---|
+| Core stack (KMS, network, storage, compute, monitoring) | ✅ Deployed and tested with the Terraform CLI (53 resources) |
+| Infrastructure Manager workflow | ✅ Preview, apply and delete tested (84 resources) |
+| Auto-remediation (`enable_auto_remediation`) | ✅ Restored bucket drift in ~4 s |
+| Inventory report (`enable_inventory_report`) | ✅ Report config created; first scheduled report not observed (runs a day after deploy) |
+| Policy as code | ✅ 17/17 pass on real plans; all 15 seeded violations caught |
+| CI (GitHub Actions) | ✅ fmt, validate on Terraform 1.5.7, policy self-test, shellcheck |
+| Remote state bootstrap | ⚪ Validated, not deployed |
+| Paulo / Mary / Sofia access tests | ⚪ Documented approach; not run with separate test identities |
+
+See [Verified Deployment](#verified-deployment) for the individual test results and [Known Limitations](#known-limitations) for GCP behaviours to be aware of.
+
 ## Scenario
 
 As a **cloud security specialist at AnyCompany Financial Bank**, I was tasked by the Director of IT with securing the company's cloud resources. The bank provides checking and savings accounts, credit cards, loans and investment products. All of these rely on **personally identifiable information (PII)** such as account numbers, contact details and personal IDs.
@@ -120,7 +137,7 @@ Access is tested with test identities (for example, Google accounts or service a
 
 ## Verified Deployment
 
-The stack was deployed end to end in `us-central1` twice: with the Terraform CLI (core stack, 53 resources) and with Infrastructure Manager (all optional features, 84 resources). Each control was exercised, and then `terraform destroy` removed everything.
+The stack was deployed end to end in `us-central1` twice: with the Terraform CLI (core stack, 53 resources) and with Infrastructure Manager (all optional features, 84 resources). Each control was exercised, then the stack was removed with `terraform destroy` and `deploy.sh delete` respectively.
 
 | Control | Test | Result |
 |---|---|---|
@@ -195,6 +212,15 @@ Designed to run at close to **$0** in `us-central1`:
 - Network firewall policy (Essentials): no extra charge
 
 Cloud NGFW **Enterprise** endpoints (~$1.75/hour) are intentionally not used, and the `cost_gate` policy blocks them.
+
+## Known Limitations
+
+- **KMS key rings can't be deleted.** GCP keeps key rings forever. On teardown, key versions are scheduled for destruction after 24 hours and the empty key ring remains at no cost. Names carry a random suffix, so redeploying works.
+- **Log buckets are soft-deleted** for 7 days after teardown. Their IDs also carry a random suffix.
+- **The storage audit config is authoritative.** `google_project_iam_audit_config` replaces any existing Data Access log settings for `storage.googleapis.com` in the project. This is another reason to use a dedicated project.
+- **Service-created leftovers.** Infrastructure Manager and Cloud Functions create their own staging and source buckets and an Artifact Registry repository (`gcf-artifacts`). These sit outside the Terraform state and survive teardown. They cost a few cents a month at most; delete the project for a fully clean slate.
+- **First-deploy propagation.** New log-based metrics and the Eventarc service agent take time to propagate. The code waits for both (`time_sleep`), but on a brand-new project a first apply can still need one re-run.
+- **IAP/OS Login** requires the deploying identity, or the members in `ssh_members`, to hold the IAP tunnel and OS Login roles. Project owners already have them.
 
 ## Prerequisites
 
