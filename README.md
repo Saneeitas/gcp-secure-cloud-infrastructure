@@ -120,7 +120,7 @@ Access is tested with test identities (for example, Google accounts or service a
 
 ## Verified Deployment
 
-The stack was deployed end to end in `us-central1` with the Terraform CLI (53 resources, no errors). Each control was exercised, and then `terraform destroy` removed everything.
+The stack was deployed end to end in `us-central1` twice: with the Terraform CLI (core stack, 53 resources) and with Infrastructure Manager (all optional features, 84 resources). Each control was exercised, and then `terraform destroy` removed everything.
 
 | Control | Test | Result |
 |---|---|---|
@@ -136,6 +136,9 @@ The stack was deployed end to end in `us-central1` with the Terraform CLI (53 re
 | Drift detection | Toggle bucket versioning off and on | `storage.buckets.update` audit events with the principal recorded |
 | Data Access audit logs | Read and write objects | `storage.objects.get` / `create` logged |
 | Policy as code | Conftest against the real plan, plus the fixture self-test | 17/17 pass on the plan; all 15 seeded violations caught |
+| Infrastructure Manager | `deploy.sh preview` + `apply` with all optional features on | Deployment ACTIVE, 84 managed resources; 17/17 policies pass on the exported preview plan |
+| Auto-remediation | Disable bucket versioning | Cloud Function restored it within ~4 s; its own follow-up event was a no-op (no loop) |
+| Inventory report | Describe Storage Insights report config | Weekly CSV report scheduled into the inventory bucket |
 
 ## Quick Start
 

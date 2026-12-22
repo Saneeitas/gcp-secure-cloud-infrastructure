@@ -24,6 +24,10 @@ set -euo pipefail
 ACTION="${1:-}"
 : "${PROJECT_ID:?Set PROJECT_ID to the target GCP project}"
 
+# Make every gcloud call (including the source staging bucket gcloud creates)
+# use the target project, not whatever project is active in gcloud config.
+export CLOUDSDK_CORE_PROJECT="$PROJECT_ID"
+
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(dirname "$SCRIPT_DIR")"
 
@@ -67,7 +71,8 @@ case "$ACTION" in
   preview)
     require_inputs
     stage
-    PREVIEW="${DEPLOYMENT}-preview-$(date +%Y%m%d%H%M%S)"
+    # Preview IDs are limited to 40 characters.
+    PREVIEW="$(printf '%.24s' "$DEPLOYMENT")-pv-$(date +%m%d%H%M%S)"
     gcloud infra-manager previews create "projects/${PROJECT_ID}/locations/${REGION}/previews/${PREVIEW}" \
       --service-account "$SA_ID" \
       --local-source "$STAGE_DIR" \

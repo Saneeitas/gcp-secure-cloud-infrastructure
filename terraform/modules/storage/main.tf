@@ -196,7 +196,7 @@ resource "google_storage_insights_report_config" "weekly" {
   object_metadata_report_options {
     metadata_fields = [
       "project", "bucket", "name", "size", "updated", "storageClass",
-      "etag", "contentType", "timeCreated", "kmsKeyName", "generation"
+      "etag", "contentType", "timeCreated", "generation"
     ]
     storage_filters {
       bucket = google_storage_bucket.primary.name

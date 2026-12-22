@@ -106,10 +106,22 @@ resource "google_logging_metric" "ssh_failures" {
   }
 }
 
+# New log-based metrics can take a few minutes to become visible to Cloud
+# Monitoring; creating the alert policy immediately can fail with a 404.
+resource "time_sleep" "ssh_metric_propagation" {
+  create_duration = "120s"
+
+  triggers = {
+    metric = google_logging_metric.ssh_failures.id
+  }
+}
+
 resource "google_monitoring_alert_policy" "ssh_brute_force" {
   project      = var.project_id
   display_name = "${var.name_prefix} SSH brute force"
   combiner     = "OR"
+
+  depends_on = [time_sleep.ssh_metric_propagation]
 
   conditions {
     display_name = "More than 5 failed SSH logins in 5 minutes"

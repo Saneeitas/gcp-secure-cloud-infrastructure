@@ -52,6 +52,37 @@ resource "google_storage_bucket_object" "remediation_source" {
 }
 
 # -----------------------------------------------------------------------------
+# Eventarc service agent
+# On first use of Eventarc in a project its service agent may not exist or
+# hold its role yet, and trigger creation fails with "Permission denied while
+# using the Eventarc Service Agent". Create it explicitly, grant its role, and
+# allow time for IAM propagation before creating the function's trigger.
+# -----------------------------------------------------------------------------
+
+resource "google_project_service_identity" "eventarc" {
+  provider = google-beta
+  count    = local.remediation_count
+
+  project = var.project_id
+  service = "eventarc.googleapis.com"
+}
+
+resource "google_project_iam_member" "eventarc_agent" {
+  count = local.remediation_count
+
+  project = var.project_id
+  role    = "roles/eventarc.serviceAgent"
+  member  = google_project_service_identity.eventarc[0].member
+}
+
+resource "time_sleep" "eventarc_iam_propagation" {
+  count = local.remediation_count
+
+  create_duration = "90s"
+  depends_on      = [google_project_iam_member.eventarc_agent]
+}
+
+# -----------------------------------------------------------------------------
 # Service accounts (one per role - build, runtime, trigger)
 # -----------------------------------------------------------------------------
 
@@ -179,6 +210,7 @@ resource "google_cloudfunctions2_function" "remediation" {
     google_project_iam_member.remediation_build,
     google_storage_bucket_iam_member.remediation_build_source,
     google_project_iam_member.remediation_trigger_receiver,
+    time_sleep.eventarc_iam_propagation,
   ]
 }
 
