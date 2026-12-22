@@ -102,7 +102,9 @@ case "$ACTION" in
     ;;
 
   delete)
-    gcloud infra-manager deployments delete "$DEPLOYMENT_ID" --delete-policy=DELETE
+    # Running "deploy.sh delete" is the confirmation; --quiet skips gcloud's
+    # interactive prompt so this also works in CI and other non-TTY shells.
+    gcloud infra-manager deployments delete "$DEPLOYMENT_ID" --delete-policy=DELETE --quiet
     ;;
 
   *)
