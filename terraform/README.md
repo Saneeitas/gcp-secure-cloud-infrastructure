@@ -124,6 +124,12 @@ terraform show -json tfplan.binary > tfplan.json
 ../../scripts/run-policy-tests.sh tfplan.json
 ```
 
+To test the policies themselves without a cloud account (this is what CI runs):
+
+```bash
+terraform/scripts/test-policies.sh   # compliant fixture passes; non-compliant fixture triggers all 15 denials
+```
+
 | Policy | Asserts |
 |---|---|
 | `kms_rotation` | Every crypto key rotates at least every 90 days |

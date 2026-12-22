@@ -1,5 +1,7 @@
 # GCP Secure Cloud Infrastructure
 
+[![CI](https://github.com/Saneeitas/gcp-secure-cloud-infrastructure/actions/workflows/ci.yml/badge.svg)](https://github.com/Saneeitas/gcp-secure-cloud-infrastructure/actions/workflows/ci.yml)
+
 A secure, monitored Google Cloud environment (Cloud Storage, VPC firewalling, Cloud KMS, Cloud Audit Logs, Cloud Monitoring), codified in **Terraform** and deployable two ways: with the **Terraform CLI** or with **Google Cloud Infrastructure Manager**, GCP's native managed IaC service.
 
 ## Scenario
@@ -93,8 +95,10 @@ Access is tested with test identities (for example, Google accounts or service a
 │   │   └── monitoring/         # Audit logs, log bucket, alerts, remediation, Secret Manager
 │   ├── bootstrap/              # Standalone: GCS bucket for remote state
 │   ├── policies/               # OPA/Conftest policy-as-code
-│   ├── scripts/                # Format / validate / policy scripts
+│   ├── scripts/                # Format / validate / policy scripts + policy self-test
 │   └── README.md
+│
+├── .github/workflows/ci.yml    # fmt, validate (Terraform 1.5.7), policy self-test, shellcheck
 │
 ├── infra-manager/              # Google Cloud Infrastructure Manager workflow
 │   ├── setup.sh                # API + least-privilege deployer service account
